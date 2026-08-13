@@ -167,7 +167,7 @@ function initTareas() {
             pr.tasks = (pr.tasks || []).filter(t => {
                 if (t.id === taskId) { changed = true; return false }
                 return true
-            })
+            });
             (pr.subprojects || []).forEach(sp => {
                 sp.tasks = (sp.tasks || []).filter(t => {
                     if (t.id === taskId) { changed = true; return false }
@@ -182,7 +182,7 @@ function initTareas() {
         const projects = loadProjects()
         let changed = false
         projects.forEach(pr => {
-            (pr.tasks || []).forEach(t => { if (t.id === taskId) { t.completed = completed; changed = true } })
+            (pr.tasks || []).forEach(t => { if (t.id === taskId) { t.completed = completed; changed = true } });
             (pr.subprojects || []).forEach(sp => (sp.tasks || []).forEach(t => { if (t.id === taskId) { t.completed = completed; changed = true } }))
         })
         if (changed) saveProjects(projects)
@@ -192,7 +192,7 @@ function initTareas() {
         const projects = loadProjects()
         // remove from old
         projects.forEach(pr => {
-            pr.tasks = (pr.tasks || []).filter(t => t.id !== taskId)
+            pr.tasks = (pr.tasks || []).filter(t => t.id !== taskId);
             (pr.subprojects || []).forEach(sp => { sp.tasks = (sp.tasks || []).filter(t => t.id !== taskId) })
         })
         // add to new
@@ -299,7 +299,6 @@ function initTareas() {
 
             li.appendChild(checkbox)
             li.appendChild(label)
-            li.appendChild(nameSpan)
             li.appendChild(projectSpan)
             li.appendChild(dateSpan)
             li.appendChild(editBtn)
@@ -335,7 +334,7 @@ function initTareas() {
             const opt = document.createElement('option')
             opt.value = `${p.id}`
             opt.textContent = p.name
-            projSelect.appendChild(opt)
+            projSelect.appendChild(opt);
             (p.subprojects || []).forEach(sp => {
                 const opt2 = document.createElement('option')
                 opt2.value = `${p.id}::${sp.id}`
@@ -382,7 +381,7 @@ function initTareas() {
                 // update name/date in projects if exists
                 const projects = loadProjects()
                 projects.forEach(pr => {
-                    (pr.tasks || []).forEach(t => { if (t.id === tasks[idx].id) { t.name = tasks[idx].name; t.dueDate = tasks[idx].dueDate } })
+                    (pr.tasks || []).forEach(t => { if (t.id === tasks[idx].id) { t.name = tasks[idx].name; t.dueDate = tasks[idx].dueDate } });
                     (pr.subprojects || []).forEach(sp => (sp.tasks || []).forEach(t => { if (t.id === tasks[idx].id) { t.name = tasks[idx].name; t.dueDate = tasks[idx].dueDate } }))
                 })
                 saveProjects(projects)
