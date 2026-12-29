@@ -11,15 +11,27 @@
 
 <body>
     <main>
-        <h1>Tareas</h1>
+        <div class="page tareas">
+            <header class="page-head">
+                <span class="page-meta">Organizar</span>
+                <h1>Tareas</h1>
+                <p class="page-sub">Lo que tenés que hacer, con su fecha y su proyecto.</p>
+            </header>
 
-        <div id="tareas-app">
-            <div class="task-create">
-                <input id="new-task-input" type="text" placeholder="Nueva tarea" />
-                <input id="new-task-date" type="date" />
-                <button id="add-task-btn">Añadir</button>
+            <div id="tareas-app" class="dw-stack">
+                <div class="dw-card">
+                    <div class="dw-top"><span>Nueva tarea</span><span>Enter para añadir</span></div>
+                    <div class="dw-panel task-create dw-form">
+                        <input id="new-task-input" type="text" placeholder="Nueva tarea" />
+                        <input id="new-task-date" type="date" />
+                        <button id="add-task-btn">Añadir</button>
+                    </div>
+                </div>
+                <div class="dw-card">
+                    <div class="dw-top"><span>Tus tareas</span><span>Tocá una para marcarla</span></div>
+                    <ul id="task-list" class="task-list dw-empty" data-empty="Todavía no hay tareas. Sumá la primera arriba."></ul>
+                </div>
             </div>
-            <ul id="task-list" class="task-list"></ul>
         </div>
 
         <script>

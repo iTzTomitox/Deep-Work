@@ -1,0 +1,68 @@
+// Objetivos: tarjeta por objetivo, porcentaje grande y avance en fila de puntos
+
+.objectives-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+    align-items: start;
+
+    &.dw-empty:empty::after { padding: 4px 4px; }
+}
+
+.objective-item {
+    @include dw-card;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    > .dot-row { margin: 0 2px; }
+
+    // agregar subtarea
+    > div:last-child {
+        display: flex;
+        gap: 8px;
+
+        > input { flex: 1; padding: 10px 14px; }
+    }
+}
+
+.obj-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    h4 { flex: 1; min-width: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.2px; }
+    > button { color: var(--work); background: transparent; box-shadow: none; padding: 8px 10px; font-size: 11px; }
+}
+
+.obj-percent {
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 600;
+    color: var(--rest);
+    font-variant-numeric: tabular-nums;
+}
+
+.obj-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    li {
+        @include dw-panel;
+        padding: 10px 10px 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 500;
+
+        > span { flex: 1; min-width: 0; }
+        > input:checked + span { color: var(--muted); text-decoration: line-through; }
+        > button { padding: 4px 10px; background: transparent; box-shadow: none; color: var(--muted); }
+        > button:hover { color: var(--work); }
+    }
+}

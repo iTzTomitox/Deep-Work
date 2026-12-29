@@ -1,0 +1,53 @@
+// Notas: cada nota es una tarjeta chica, en grilla
+
+.note-create {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    > button { align-self: flex-end; }
+}
+
+.notes-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+
+    &.dw-empty:empty::after { padding: 4px 4px; }
+}
+
+.note-item {
+    @include dw-card;
+    padding: 20px 20px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    gap: 8px;
+    position: relative;
+
+    // línea chica arriba, como el "Work Session" de la tarjeta del reloj
+    &::before {
+        content: "Nota";
+        @include dw-meta;
+        flex-basis: 100%;
+    }
+
+    > h4 { flex-basis: 100%; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.2px; }
+
+    > p {
+        flex-basis: 100%;
+        font-size: 14px;
+        line-height: 20px;
+        color: rgba(255, 255, 255, 0.7);
+        white-space: pre-wrap;
+        margin-bottom: 8px;
+    }
+
+    > button { padding: 8px 12px; font-size: 11px; }
+    > button:last-child { color: var(--work); background: transparent; box-shadow: none; }
+
+    // modo edición
+    > input, > textarea { flex-basis: 100%; }
+}
