@@ -1,0 +1,50 @@
+// Estadísticas: números en puntos y barras de puntos, con el lenguaje de la tarjeta del reloj
+
+.estadisticas {
+    .dw-top h3 { font: inherit; }
+
+    .stats-kpis {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+
+        .dw-card { display: flex; flex-direction: column; }
+        .dots-number { margin: 8px 16px 20px; height: 49px; }
+        .dw-panel { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: auto; }
+    }
+
+    .stats-lists {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+    }
+}
+
+.stats-bars {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    li {
+        @include dw-panel;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px 16px;
+        align-items: center;
+    }
+
+    .bar-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-value { font-size: 14px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .dot-row { grid-column: 1 / -1; }
+
+    // el primero del ranking, en rojo
+    li:first-child .dot-row { --dot-color: var(--work); }
+}
+
+@media (max-width: 1100px) {
+    .estadisticas .stats-kpis,
+    .estadisticas .stats-lists { grid-template-columns: 1fr; }
+}

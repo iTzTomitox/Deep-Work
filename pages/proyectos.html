@@ -9,22 +9,32 @@
 
 <body>
 <main>
-    <h1>Proyectos</h1>
-    <div id="projects-app">
-        <div class="project-create">
-            <input id="new-project-name" type="text" placeholder="Nombre del nuevo proyecto" />
-            <button id="add-project-btn">Crear proyecto</button>
-        </div>
+    <div class="page proyectos">
+        <header class="page-head">
+            <span class="page-meta">Organizar</span>
+            <h1>Proyectos</h1>
+            <p class="page-sub">Proyectos con subproyectos y sus tareas, que también aparecen en Tareas.</p>
+        </header>
 
-        <div class="projects-layout">
-            <aside class="projects-list-pane">
-                <h3>Proyectos</h3>
-                <ul id="projects-list"></ul>
-            </aside>
+        <div id="projects-app" class="dw-stack">
+            <div class="dw-card">
+                <div class="dw-top"><span>Nuevo proyecto</span></div>
+                <div class="dw-panel project-create dw-form">
+                    <input id="new-project-name" type="text" placeholder="Nombre del nuevo proyecto" />
+                    <button id="add-project-btn">Crear proyecto</button>
+                </div>
+            </div>
 
-            <section id="project-details" class="project-details">
-                <p>Selecciona un proyecto para ver detalles.</p>
-            </section>
+            <div class="projects-layout">
+                <aside class="dw-card projects-list-pane">
+                    <div class="dw-top"><h3>Proyectos</h3></div>
+                    <ul id="projects-list" class="dw-empty" data-empty="Todavía no hay proyectos."></ul>
+                </aside>
+
+                <section id="project-details" class="dw-card project-details">
+                    <p>Selecciona un proyecto para ver detalles.</p>
+                </section>
+            </div>
         </div>
     </div>
 </main>

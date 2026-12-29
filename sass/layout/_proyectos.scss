@@ -1,0 +1,115 @@
+// Proyectos: lista a la izquierda y detalle a la derecha, en tarjetas como la del reloj
+
+.projects-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.projects-list-pane {
+    .dw-top h3 { font: inherit; }
+
+    ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
+.project-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 18px;
+    transition: background 160ms ease;
+
+    &:hover { background: var(--panel); }
+
+    // el nombre del proyecto es el botón que abre el detalle
+    > button:first-child {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 14px 16px;
+        background: transparent;
+        box-shadow: none;
+        border-radius: 18px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    > .btn-delete { padding: 8px 12px; font-size: 11px; opacity: 0; }
+    &:hover > .btn-delete { opacity: 1; }
+}
+
+.project-details {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 320px;
+
+    // estado inicial: "Selecciona un proyecto…"
+    > p:only-child {
+        margin: auto;
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    > h2 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.4px; }
+    > h3 { @include dw-meta; margin-top: 8px; }
+
+    // formularios de subproyecto y de tarea
+    > div {
+        @include dw-panel;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+
+        > input { flex: 1 1 200px; }
+        > input[type="date"] { flex: 0 1 170px; }
+    }
+
+    ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    ul li {
+        @include dw-panel;
+        padding: 10px 12px 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 500;
+
+        > span { flex: 1; min-width: 0; }
+        > button:last-child { color: var(--work); background: transparent; box-shadow: none; }
+    }
+
+    // subproyectos: con un puntito, como carpetas
+    .subprojects-list li > span::before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--rest);
+        margin-right: 10px;
+        vertical-align: middle;
+    }
+}
+
+@media (max-width: 1100px) {
+    .projects-layout { grid-template-columns: 1fr; }
+}

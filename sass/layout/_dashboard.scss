@@ -1,90 +1,121 @@
-.card {
-    background: linear-gradient(#171717, #171717) padding-box,
-        linear-gradient(45deg, #222222, #000000) border-box;
-    -webkit-background-clip: padding-box, border-box;
-    background-clip: padding-box, border-box;
-    border: 1px solid transparent;
-    border-radius: 16px;
-    color: #fff;
-    width: 432px;
-    height: 140px;
-    box-shadow: 0px 4px 4px #00000025;
-    padding: 16px;
-    position: relative;
-    overflow: hidden;
+// Dashboard: tarjetas como la del reloj de arena, números en puntos y progreso en filas de puntos
+
+.dashboard {
+    .kpis {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .kpi {
+        display: flex;
+        flex-direction: column;
+
+        .dw-top img {
+            width: 18px;
+            height: 18px;
+            opacity: 0.5;
+        }
+
+        .dots-number {
+            margin: 8px 16px 20px;
+            height: 49px;
+        }
+
+        .dw-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-top: auto;
+        }
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .chart-card .dw-panel {
+        padding: 18px 18px 12px;
+    }
+
+    #pomodoroChart {
+        display: block;
+        width: 100%;
+        height: 260px;
+    }
+
+    #pomodoro-period {
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 999px;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .period {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.dashboard-objectives,
+.dashboard-tasks {
+    list-style: none;
     display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dashboard-objective {
+    @include dw-panel;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px 16px;
     align-items: center;
-    gap: 20px;
 
-    h3 {
-        font-size: 16px;
-        font-weight: 400;
-    }
-
-    p {
-        font-size: 48px;
-    }
-
-    img {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: #202020;
-        padding: 16px;
-    }
+    span { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    small { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .dot-row { grid-column: 1 / -1; }
 }
 
-.stats {
-    display: flex;
-    gap: 16px;
-    margin: 46px 24px;
+.dashboard-tasks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 
-.recent-activities {
+.dashboard-task {
+    @include dw-panel;
     display: flex;
-    flex-direction: row;
     justify-content: space-between;
-    margin: 0px 24px;
+    align-items: center;
+    gap: 12px;
+
+    span { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); flex: none; }
+    small { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    small.overdue { color: var(--work); }
 }
 
-.progress {
-    background: linear-gradient(#171717, #171717) padding-box,
-        linear-gradient(45deg, #222222, #000000) border-box;
-    -webkit-background-clip: padding-box, border-box;
-    background-clip: padding-box, border-box;
-    border: 1px solid transparent;
-    border-radius: 16px;
-    color: #fff;
-    width: 800px;
-    height: 350px;
-    box-shadow: 0px 4px 4px #00000025;
-    padding: 16px;
+.dashboard-task:has(small.overdue) span::before { background: var(--work); }
+
+// el texto "No hay tareas." / "No hay objetivos." que deja main.js cuando no hay nada
+.dashboard-objectives > li:only-child:not([class]),
+.dashboard-tasks > li:only-child:not([class]) {
+    padding: 16px 18px;
+    font-size: 14px;
+    color: var(--muted);
 }
 
-.progress2 {
-    background: linear-gradient(#171717, #171717) padding-box,
-        linear-gradient(45deg, #222222, #000000) border-box;
-    -webkit-background-clip: padding-box, border-box;
-    background-clip: padding-box, border-box;
-    border: 1px solid transparent;
-    border-radius: 16px;
-    color: #fff;
-    width: 550px;
-    height: 350px;
-    box-shadow: 0px 4px 4px #00000025;
-    padding: 16px;
+@media (max-width: 1280px) {
+    .dashboard .board { grid-template-columns: 1fr; }
 }
 
-.task {
-    background: linear-gradient(#171717, #171717) padding-box,
-        linear-gradient(45deg, #222222, #000000) border-box;
-    -webkit-background-clip: padding-box, border-box;
-    background-clip: padding-box, border-box;
-    border: 1px solid transparent;
-    border-radius: 16px;
-    color: #fff;
-    width: 1400px;
-    height: 350px;
-    box-shadow: 0px 4px 4px #00000025;
-    padding: 16px;
+@media (max-width: 900px) {
+    .dashboard .kpis { grid-template-columns: 1fr; }
 }

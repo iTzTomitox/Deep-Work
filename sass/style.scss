@@ -1,3 +1,5 @@
+@import "./utilities/_variables.scss";
+@import "./utilities/_mixing.scss";
 @import "./layout/_configuraciones.scss";
 @import "./layout/_dashboard.scss";
 @import "./layout/_notas.scss";
@@ -7,96 +9,352 @@
 @import "./layout/_tareas.scss";
 @import "./layout/_estadisticas.scss";
 @import "./themes/_whitemode.scss";
-@import "./utilities/_mixing.scss";
-@import "./utilities/_variables.scss";
 
 * {
     margin: 0px;
     padding: 0px;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg);
+    font-family: "Montserrat", sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
 }
 
 .container {
     display: flex;
+    min-height: 100vh;
 }
 
-body {
-    background-color: #111111;
-    font-family: "Montserrat", sans-serif;
-    color: white;
-}
-
-nav {
-    display: flex;
-    gap: 16px;
-    flex-direction: column;
-
-    button {
-        width: 312px;
-        color: white;
-        display: flex;
-        align-items: center;
-        gap: 24px;
-        padding: 24px 32px;
-        border-radius: 24px;
-        font-size: 16px;
-        font-family: "Montserrat";
-        font-weight: 600;
-        border: none;
-        background-color: #171717;
-
-        .active {
-            background-color: #222222;
-        }
-    }
-}
+// ---------- Menú lateral ----------
 
 .nav-lateral {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex: none;
     padding: 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    background-color: #171717;
-
+    background-color: var(--surface);
+    box-shadow: inset -1px 0 0 var(--line);
 }
 
 .logo {
-    width: 260px;
-    padding-bottom: 16px;
+    width: 200px;
+    padding: 8px 0 32px;
 }
 
+.nav-lateral nav {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    flex-direction: column;
+
+    button {
+        position: relative;
+        z-index: 1;
+        width: 280px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 18px 24px;
+        border-radius: var(--r-panel);
+        font-size: 15px;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 600;
+        border: none;
+        background-color: transparent;
+        cursor: pointer;
+        transition: color 180ms ease;
+
+        img {
+            width: 22px;
+            height: 22px;
+            opacity: 0.55;
+            transition: opacity 180ms ease;
+        }
+
+        &:hover { color: var(--text); }
+        &:hover img { opacity: 0.85; }
+
+        &.active { color: var(--text); }
+        &.active img { opacity: 1; }
+
+        // el puntito rojo del ítem activo, como la arena del reloj
+        &.active::after {
+            content: "";
+            margin-left: auto;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--work);
+            box-shadow: 0 0 12px rgba(255, 107, 107, 0.6);
+        }
+    }
+}
+
+// la pastilla que se desliza detrás del ítem activo (la mueve main.js)
 .menu-indicator {
     position: absolute;
     left: 0;
     top: 0;
     height: 56px;
-    width: 312px;
-    border-radius: 24px;
+    width: 280px;
+    border-radius: var(--r-panel);
     pointer-events: none;
     z-index: 0;
     transform: translateY(0);
     transition: transform 280ms cubic-bezier(.2, .9, .2, 1), width 220ms ease, height 220ms ease;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.03);
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line), 0 12px 24px -16px rgba(0, 0, 0, 0.8);
 }
 
-.nav-lateral {
-    nav {
-        position: relative;
-        display: flex;
-        gap: 16px;
-        flex-direction: column;
+// ---------- Área principal ----------
 
-        .menu-item {
-            position: relative;
-            z-index: 1;
-            background-color: transparent;
-            transition: color 180ms ease, background-color 180ms ease;
+.app-main {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    background: var(--dot-grid), var(--bg);
+}
 
-            :active {
-                color: #fff;
-            }
-        }
+#content {
+    padding: 40px 48px 56px;
+    min-height: 100vh;
+}
 
+// el Pomodoro maneja su propio margen para que el modo foco cubra toda la sección
+#content:has(.pomodoro-page) {
+    padding: 0;
+}
+
+.page {
+    max-width: 1440px;
+}
+
+// encabezado de cada sección: línea chica, título y bajada
+.page-head {
+    margin-bottom: 28px;
+
+    h1 {
+        font-size: 32px;
+        line-height: 40px;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        margin-top: 8px;
     }
+}
+
+.page-meta {
+    @include dw-meta;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--work);
+    }
+}
+
+.page-sub {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+// ---------- Componentes ----------
+
+.dw-card {
+    @include dw-card;
+}
+
+.dw-top {
+    @include dw-meta;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 14px;
+    min-height: 42px;
+}
+
+.dw-panel {
+    @include dw-panel;
+}
+
+.dw-v {
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.dw-k {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.dw-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+// fila de puntos de progreso, como los 25 puntos de la tarjeta del reloj (--p es el porcentaje)
+.dot-row {
+    --p: 0%;
+    position: relative;
+    height: 8px;
+    background: radial-gradient(circle, var(--faint) 2.4px, transparent 2.9px) 0 50% / 13px 8px repeat-x;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--p);
+        background: radial-gradient(circle, var(--dot-color, rgba(255, 255, 255, 0.9)) 2.4px, transparent 2.9px) 0 50% / 13px 8px repeat-x;
+        transition: width 400ms ease;
+    }
+
+    &.is-rest { --dot-color: var(--rest); }
+    &.is-work { --dot-color: var(--work); }
+}
+
+// número en puntos (lo dibuja js/dots.js)
+.dots-number {
+    display: block;
+}
+
+// ---------- Controles (solo dentro de las secciones; el Pomodoro tiene los suyos) ----------
+
+:where(.page) :is(input[type="text"], input:not([type]), input[type="date"], input[type="number"], textarea, select) {
+    background: var(--panel);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: var(--r-control);
+    color: var(--text);
+    font: 500 14px/20px "Montserrat", sans-serif;
+    padding: 12px 16px;
+    outline: none;
+    min-width: 0;
+    color-scheme: dark;
+    transition: box-shadow 160ms ease, background 160ms ease;
+
+    &::placeholder { color: rgba(255, 255, 255, 0.35); }
+    &:focus { box-shadow: inset 0 0 0 1px rgba(255, 107, 107, 0.6); background: var(--panel-hover); }
+}
+
+:where(.page) textarea {
+    resize: vertical;
+    min-height: 96px;
+}
+
+:where(.page) select {
+    cursor: pointer;
+}
+
+:where(.page) button {
+    font: 600 12px/16px "Montserrat", sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: 999px;
+    padding: 10px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+
+    &:hover { background: rgba(255, 255, 255, 0.08); }
+    &:focus-visible { outline: 2px solid rgba(255, 107, 107, 0.6); outline-offset: 2px; }
+}
+
+// acción principal de cada sección: el rojo del botón Start del Pomodoro
+:where(.page) :is(#add-task-btn, #add-project-btn, #add-note-btn, #add-obj-btn, .btn-primary) {
+    color: var(--work);
+    box-shadow: inset 0 0 0 1px var(--work);
+    background: rgba(255, 107, 107, 0.06);
+
+    &:hover { background: rgba(255, 107, 107, 0.14); }
+}
+
+:where(.page) .btn-delete {
+    color: var(--work);
+    background: transparent;
+    box-shadow: none;
+
+    &:hover { background: rgba(255, 107, 107, 0.1); }
+}
+
+:where(.page) input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--rest);
+    cursor: pointer;
+    flex: none;
+}
+
+// formulario en una fila: campos + botón
+.dw-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    > input, > textarea { flex: 1 1 220px; }
+    > input[type="date"] { flex: 0 1 180px; }
+}
+
+// lista vacía: un texto suave en vez de nada
+.dw-empty:empty::after {
+    content: attr(data-empty);
+    display: block;
+    padding: 20px 18px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+// ---------- Pantallas más chicas: el menú queda solo con íconos ----------
+
+@media (max-width: 1100px) {
+    .nav-lateral { padding: 24px 12px; }
+    .logo { width: 56px; padding-bottom: 24px; }
+    .nav-lateral nav button {
+        width: 56px;
+        padding: 17px;
+        font-size: 0;
+        gap: 0;
+        justify-content: center;
+    }
+    .nav-lateral nav button.active::after { display: none; }
+    .menu-indicator { width: 56px; }
+    #content { padding: 32px 24px 48px; }
+}
+
+// avisos de SweetAlert2 (Tareas) con los colores de la app
+.swal2-container .swal2-popup {
+    background: var(--panel) !important;
+    color: var(--text) !important;
+    border-radius: var(--r-panel) !important;
+    box-shadow: var(--shadow-card) !important;
+    font-family: "Montserrat", sans-serif !important;
+}
+
+.swal2-container .swal2-title {
+    color: var(--text) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
 }

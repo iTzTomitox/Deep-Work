@@ -451,7 +451,7 @@ function initDashboard() {
         if (t.dueDate) {
             const d = new Date(t.dueDate)
             info.textContent = d.toLocaleDateString()
-            if (d < today) info.style.color = 'crimson'
+            if (d < today) info.classList.add('overdue')
         } else {
             info.textContent = ''
         }
@@ -970,7 +970,12 @@ function initObjetivos() {
             itemAdd.appendChild(itemInput)
             itemAdd.appendChild(itemBtn)
 
+            const bar = document.createElement('div')
+            bar.className = 'dot-row is-rest'
+            bar.style.setProperty('--p', `${calcProgress(o)}%`)
+
             li.appendChild(header)
+            li.appendChild(bar)
             li.appendChild(itemsList)
             li.appendChild(itemAdd)
             list.appendChild(li)
@@ -1010,8 +1015,12 @@ function renderObjectivesSummary() {
         const perc = items.length ? Math.round((items.filter(i=>i.checked).length / items.length)*100) : 0
         const p = document.createElement('small')
         p.textContent = `${perc}%`
+        const bar = document.createElement('div')
+        bar.className = 'dot-row is-rest'
+        bar.style.setProperty('--p', `${perc}%`)
         li.appendChild(name)
         li.appendChild(p)
+        li.appendChild(bar)
         el.appendChild(li)
     })
 }
@@ -1400,6 +1409,7 @@ function renderDashboardStats() {
     const stats = computeStats()
     if (elHours) elHours.textContent = secsToHuman(stats.totalSeconds)
     if (elTasksCompleted) elTasksCompleted.textContent = String(stats.tasksCompleted)
+    if (window.DWDots) window.DWDots.renderAll(mainEl)
     try { renderPomodoroChart() } catch (e) { /* chart may not be present */ }
 }
 
@@ -1412,25 +1422,41 @@ function renderStatisticsPage() {
     const stats = computeStats()
     totalEl.textContent = secsToHuman(stats.totalSeconds)
     completedEl.textContent = String(stats.tasksCompleted)
-    topList.innerHTML = ''
-    stats.topTasks.forEach(t => {
+    // fila con nombre, tiempo y una barra de puntos relativa al mayor de la lista
+    function barRow(label, seconds, max) {
         const li = document.createElement('li')
-        li.textContent = `${t.name} — ${secsToHuman(t.focusTimeSeconds || 0)}`
-        topList.appendChild(li)
+        const name = document.createElement('span')
+        name.className = 'bar-name'
+        name.textContent = label
+        const value = document.createElement('span')
+        value.className = 'bar-value'
+        value.textContent = secsToHuman(seconds)
+        const bar = document.createElement('div')
+        bar.className = 'dot-row'
+        bar.style.setProperty('--p', `${max ? Math.round((seconds / max) * 100) : 0}%`)
+        li.appendChild(name)
+        li.appendChild(value)
+        li.appendChild(bar)
+        return li
+    }
+    topList.innerHTML = ''
+    const topMax = Math.max(0, ...stats.topTasks.map(t => t.focusTimeSeconds || 0))
+    stats.topTasks.forEach(t => {
+        topList.appendChild(barRow(t.name, t.focusTimeSeconds || 0, topMax))
     })
     byProject.innerHTML = ''
+    const projMax = Math.max(0, ...Object.values(stats.perProject))
     // resolve project names
     Object.keys(stats.perProject).forEach(pid => {
         const seconds = stats.perProject[pid]
-        const li = document.createElement('li')
         let label = pid
         if (pid !== 'Sin proyecto') {
             const p = stats.projects.find(x => x.id === pid)
             if (p) label = p.name
         }
-        li.textContent = `${label} — ${secsToHuman(seconds)}`
-        byProject.appendChild(li)
+        byProject.appendChild(barRow(label, seconds, projMax))
     })
+    if (window.DWDots) window.DWDots.renderAll(mainEl)
 }
 
 // Chart: agregación de sesiones de pomodoro por día o semana
@@ -1498,8 +1524,9 @@ function renderPomodoroChart() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    // simple canvas renderer (no Chart.js) — draws axes, grid, labels and a line with area
-    function drawSimpleLineChart(ctx, labels, data) {
+    // gráfico en columnas de puntos, como la arena del reloj: cada columna es un día (o una semana),
+    // los puntos encendidos son las horas de foco; el último período va en rojo
+    function drawDotColumns(ctx, labels, data) {
         const dpr = window.devicePixelRatio || 1
         const width = canvas.clientWidth || canvas.width
         const height = canvas.clientHeight || canvas.height
@@ -1508,80 +1535,60 @@ function renderPomodoroChart() {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, width, height)
 
-        const padding = { left: 48, right: 16, top: 24, bottom: 40 }
+        const padding = { left: 36, right: 4, top: 8, bottom: 28 }
         const plotW = width - padding.left - padding.right
         const plotH = height - padding.top - padding.bottom
-
-        // compute y scale
-        const maxY = Math.max(1, Math.max(...data))
-        const minY = 0
-
-        // grid lines
-        ctx.strokeStyle = '#e6e6e6'
-        ctx.lineWidth = 1
-        const yTicks = 4
-        for (let i = 0; i <= yTicks; i++) {
-            const y = padding.top + (plotH * i / yTicks)
-            ctx.beginPath(); ctx.moveTo(padding.left, y); ctx.lineTo(padding.left + plotW, y); ctx.stroke()
-        }
-
-        // axes
-        ctx.strokeStyle = '#333'
-        ctx.lineWidth = 1
-        ctx.beginPath(); ctx.moveTo(padding.left, padding.top); ctx.lineTo(padding.left, padding.top + plotH); ctx.lineTo(padding.left + plotW, padding.top + plotH); ctx.stroke()
-
-        // y labels
-        ctx.fillStyle = '#333'; ctx.font = '12px sans-serif'; ctx.textAlign = 'right'
-        for (let i = 0; i <= yTicks; i++) {
-            const v = maxY - (maxY - minY) * (i / yTicks)
-            const y = padding.top + (plotH * i / yTicks)
-            ctx.fillText(v.toFixed(1), padding.left - 8, y + 4)
-        }
-
-        // x labels and points
         const n = Math.max(1, labels.length)
-        const stepX = plotW / Math.max(1, n - 1)
-        const points = data.map((val, i) => {
-            const x = padding.left + i * stepX
-            const y = padding.top + plotH - ((val - minY) / (maxY - minY || 1)) * plotH
-            return { x, y }
+        const pitch = 9
+        const r = 2.6
+        const rows = Math.max(4, Math.floor(plotH / pitch))
+        const colW = plotW / n
+        const dotsWide = Math.max(1, Math.min(3, Math.floor((colW - 6) / pitch)))
+        const maxY = Math.max(1, Math.max(...data))
+        const font = '500 11px Montserrat, sans-serif'
+
+        // escala a la izquierda: arriba el máximo, abajo cero
+        ctx.font = font
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'
+        ctx.textAlign = 'right'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(`${maxY.toFixed(1)} h`, padding.left - 10, padding.top + r)
+        ctx.fillText('0', padding.left - 10, padding.top + (rows - 1) * pitch + r)
+
+        data.forEach((val, i) => {
+            const lit = val > 0 ? Math.max(1, Math.round((val / maxY) * rows)) : 0
+            const isLast = i === n - 1
+            const cx = padding.left + colW * i + colW / 2
+            const x0 = cx - ((dotsWide - 1) * pitch) / 2
+            for (let row = 0; row < rows; row++) {
+                const on = rows - row <= lit
+                ctx.fillStyle = on ? (isLast ? '#ff6b6b' : '#ffffff') : '#ffffff'
+                ctx.globalAlpha = on ? (isLast ? 1 : 0.85) : 0.07
+                for (let k = 0; k < dotsWide; k++) {
+                    ctx.beginPath()
+                    ctx.arc(x0 + k * pitch, padding.top + r + row * pitch, r, 0, Math.PI * 2)
+                    ctx.fill()
+                }
+            }
         })
+        ctx.globalAlpha = 1
 
-        // area under curve
-        ctx.beginPath()
-        if (points.length) {
-            ctx.moveTo(points[0].x, padding.top + plotH)
-            points.forEach(p => ctx.lineTo(p.x, p.y))
-            ctx.lineTo(padding.left + plotW, padding.top + plotH)
-            ctx.closePath()
-            const grad = ctx.createLinearGradient(0, padding.top, 0, padding.top + plotH)
-            grad.addColorStop(0, 'rgba(54,162,235,0.15)')
-            grad.addColorStop(1, 'rgba(54,162,235,0)')
-            ctx.fillStyle = grad
-            ctx.fill()
-        }
-
-        // line
-        ctx.beginPath(); ctx.strokeStyle = 'rgba(54,162,235,1)'; ctx.lineWidth = 2
-        points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))
-        ctx.stroke()
-
-        // points
-        ctx.fillStyle = 'rgba(54,162,235,1)'
-        points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill() })
-
-        // x labels
-        ctx.fillStyle = '#333'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'
-        const labelEvery = Math.ceil(n / 8)
+        // fechas abajo, como DD/MM
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'alphabetic'
+        const labelEvery = Math.ceil(n / 7)
         labels.forEach((lab, i) => {
-            if (i % labelEvery === 0 || i === labels.length - 1) {
-                const x = padding.left + i * stepX
-                ctx.fillText(lab, x, padding.top + plotH + 18)
+            if (i % labelEvery === 0 || i === n - 1) {
+                const m = lab.match(/(\d{4})-(\d{2})-(\d{2})$/)
+                const text = m ? `${m[3]}/${m[2]}` : lab
+                ctx.fillStyle = i === n - 1 ? '#ff6b6b' : 'rgba(255,255,255,0.45)'
+                ctx.fillText(text, padding.left + colW * i + colW / 2, height - 8)
             }
         })
     }
 
-    drawSimpleLineChart(ctx, agg.labels, agg.data)
+    drawDotColumns(ctx, agg.labels, agg.data)
 
     if (periodSel) {
         periodSel.onchange = () => renderPomodoroChart()
