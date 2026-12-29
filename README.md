@@ -34,7 +34,9 @@ definí yo.
 - **Proyectos** con subproyectos y tareas anidadas
 - **Notas**
 - **Objetivos** con checklist y porcentaje de avance calculado
-- **Pomodoro** vinculado a una tarea concreta: el tiempo enfocado se acumula en esa tarea
+- **Pomodoro** vinculado a una tarea concreta: el tiempo enfocado se acumula en esa tarea.
+  Se maneja con un reloj de arena dibujado en `canvas`: se da vuelta para arrancar o pausar,
+  la arena cae durante la sesión y la sección pasa a modo foco
 - **Estadísticas**: tiempo total, tareas completadas, ranking de tareas por tiempo, tiempo
   por proyecto y un gráfico de evolución por día o por semana
 
@@ -114,6 +116,8 @@ JavaScript · SASS · HTML · Canvas API · SweetAlert2
 │   ├── themes/     modo claro
 │   └── style.scss
 ├── css/            compilado
+├── js/
+│   └── hourglass.js  el reloj de arena del Pomodoro
 └── assets/
 ```
 
@@ -134,6 +138,14 @@ Para modificar los estilos:
 ```bash
 sass sass/style.scss css/style.css --watch
 ```
+
+---
+
+## Créditos
+
+El reloj de arena del Pomodoro está basado en la plantilla
+[Sandturn](https://uberdesigner.ai/t/sandturn) de uberdesigner, adaptada a JavaScript sin
+framework y a los colores y la tipografía de Deep Work.
 
 ---
 

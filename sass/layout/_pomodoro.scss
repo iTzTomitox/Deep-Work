@@ -1,6 +1,8 @@
 // Scoped pomodoro styles to prevent global layout changes
 
-.pomodoro-page { position: relative; padding: 1rem 2rem; }
+.pomodoro-page { position: relative; padding: 40px 48px 56px; }
+.pomodoro-page .pomodoro-head { position: relative; z-index: 1; margin-bottom: 8px; }
+.pomodoro-page .pomodoro-head .page-sub { transition: color 0.4s ease; }
 
 .pomodoro-page .background-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.02; background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 40px 40px; animation: gridMove 30s linear infinite; }
 
@@ -8,39 +10,67 @@
 
 .pomodoro-page #pomodoro-app { max-width: 100%; }
 
-.pomodoro-page .timer-wrapper { position: relative; display: inline-block; margin-bottom: 2rem; }
-.pomodoro-page .progress-ring { transform: rotate(-90deg); width: 300px; height: 300px; }
-.pomodoro-page .progress-ring-circle { stroke: rgba(255,255,255,0.08); stroke-width: 6; fill: transparent; }
-.pomodoro-page .progress-ring-progress { stroke: #ffffff; stroke-width: 6; fill: transparent; stroke-dasharray: 911; stroke-dashoffset: 911; transition: stroke-dashoffset 1s ease; stroke-linecap: round; }
-.pomodoro-page .progress-ring-progress.work { stroke: #ff6b6b; }
-.pomodoro-page .progress-ring-progress.break { stroke: #4ecdc4; }
+// Reloj de arena (basado en la plantilla Sandturn de uberdesigner, adaptado a Deep Work)
+.pomodoro-page { overflow: hidden; min-height: calc(100vh - 2rem); }
+.pomodoro-page #pomodoro-app { position: relative; z-index: 1; }
 
-.pomodoro-page .timer-display { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
-.pomodoro-page .time { font-size: 3rem; font-weight: 200; letter-spacing: 0.08em; margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
-.pomodoro-page .session-type { font-size: 0.9rem; font-weight: 300; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.15em; }
+// modo foco: js/hourglass.js hace crecer este círculo desde el reloj mientras corre el tiempo
+.pomodoro-page .focus-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; clip-path: circle(0px at 0 0); background: radial-gradient(circle at 30% 35%, var(--glow, transparent), transparent 55%), #0a0a0b; }
+.pomodoro-page .focus-grid { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1.6px) 0 0 / 24px 24px; }
+
+.pomodoro-page .sandturn { display: flex; align-items: center; gap: 96px; margin: 1rem 0 2rem; }
+.pomodoro-page .hg { display: block; flex: none; cursor: grab; touch-action: none; margin: -63px; outline: none; }
+.pomodoro-page .hg:active { cursor: grabbing; }
+.pomodoro-page .hg:focus-visible { outline: 2px solid rgba(255,107,107,0.6); outline-offset: -40px; border-radius: 24px; }
+
+.pomodoro-page .sand-card { position: relative; width: 400px; flex: none; border-radius: 32px; padding: 12px; background: #171717; color: #ffffff; box-shadow: inset 0 0 0 1px var(--card-line, rgba(255,255,255,0.06)), 0 24px 48px -28px rgba(0,0,0,0.8); }
+.pomodoro-page .sand-top { display: flex; justify-content: space-between; padding: 12px 16px 0; font-size: 12px; line-height: 16px; color: rgba(255,255,255,0.5); }
+.pomodoro-page .sand-top .session-type { font-size: 12px; font-weight: 500; letter-spacing: 0.12em; opacity: 1; }
+.pomodoro-page .sand-title { font-size: 32px; line-height: 40px; font-weight: 600; text-align: center; margin-top: 16px; letter-spacing: -0.5px; }
+.pomodoro-page .sand-sub { font-size: 14px; line-height: 20px; text-align: center; color: rgba(255,255,255,0.5); margin-top: 4px; }
+.pomodoro-page .roll { height: var(--h, 20px); overflow: hidden; position: relative; }
+.pomodoro-page .roll > div { display: flex; flex-direction: column; }
+.pomodoro-page .roll span { height: var(--h, 20px); line-height: var(--h, 20px); white-space: nowrap; }
+.pomodoro-page .sand-countdown { display: block; margin: 28px auto 0; }
+.pomodoro-page .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.pomodoro-page .sand-panel { margin-top: 20px; border-radius: 24px; padding: 16px 18px; background: #222222; color: #ffffff; position: relative; overflow: hidden; }
+.pomodoro-page .sand-panel-layer { position: absolute; inset: 0; border-radius: inherit; opacity: 0; }
+.pomodoro-page .sand-stats { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pomodoro-page .sand-v { font-size: 16px; line-height: 20px; font-weight: 600; }
+.pomodoro-page .sand-k { font-size: 12px; line-height: 16px; opacity: 0.65; margin-top: 2px; }
+.pomodoro-page .sand-hint { font-size: 12px; line-height: 20px; opacity: 0.75; text-align: center; }
+.pomodoro-page .sand-r { text-align: right; min-width: 0; }
+.pomodoro-page .sand-task { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pomodoro-page .sand-dots { display: block; margin-top: 16px; position: relative; }
+
+@media (max-width: 1280px) {
+	.pomodoro-page .sandturn { flex-direction: column; gap: 24px; align-items: flex-start; }
+}
 
 .pomodoro-page .controls { display:flex; gap:1rem; margin-bottom:1.5rem; justify-content:flex-start; flex-wrap:wrap; }
-.pomodoro-page .btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: #ffffff; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; transition: all 0.2s ease; }
+.pomodoro-page .btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); color: #ffffff; padding: 0.6rem 1rem; border-radius: 999px; cursor: pointer; font-family: "Montserrat", sans-serif; font-size: 12px; line-height: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 10px 18px; transition: all 0.2s ease; }
+.pomodoro-page .btn:hover { background: rgba(255,255,255,0.08); }
+.pomodoro-page .btn.primary { background: rgba(255,107,107,0.06); }
+.pomodoro-page .btn.primary:hover { background: rgba(255,107,107,0.14); }
 .pomodoro-page .btn.primary { border-color: #ff6b6b; color: #ff6b6b; }
 
-.pomodoro-page .settings { display:flex; gap:1.2rem; justify-content:flex-start; margin-bottom:1.2rem; flex-wrap:wrap; }
-.pomodoro-page .setting-group { display:flex; flex-direction:column; align-items:center; gap:0.25rem; }
-.pomodoro-page .setting-label { font-size:0.75rem; font-weight:400; opacity:0.7; text-transform:uppercase; letter-spacing:0.08em; }
+.pomodoro-page .settings { display:flex; gap:12px; justify-content:flex-start; margin-bottom:12px; flex-wrap:wrap; }
+.pomodoro-page .setting-group { display:flex; flex-direction:column; align-items:center; gap:10px; background:#171717; border-radius:24px; padding:16px 20px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); min-width:150px; }
+.pomodoro-page .setting-label { font-size:12px; line-height:16px; font-weight:500; opacity:0.5; text-transform:uppercase; letter-spacing:0.12em; }
 .pomodoro-page .setting-controls { display:flex; align-items:center; gap:0.5rem; }
-.pomodoro-page .setting-btn { background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); color:#fff; width:28px; height:28px; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1rem; }
-.pomodoro-page .setting-value { font-size:0.95rem; font-weight:400; min-width:2.4rem; text-align:center; }
+.pomodoro-page .setting-btn { background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+.pomodoro-page .setting-value { font-size:16px; font-weight:600; min-width:2.4rem; text-align:center; }
 
-.pomodoro-page .stats { display:flex; gap:1.2rem; justify-content:flex-start; opacity:0.8; flex-wrap:wrap; margin-top:1rem; }
-.pomodoro-page .stat { text-align:center; }
-.pomodoro-page .stat-value { font-size:1.1rem; font-weight:300; margin-bottom:0.25rem; }
-.pomodoro-page .stat-label { font-size:0.75rem; font-weight:400; text-transform:uppercase; letter-spacing:0.08em; }
+.pomodoro-page .stats { display:flex; gap:12px; justify-content:flex-start; flex-wrap:wrap; margin-top:0; }
+.pomodoro-page .stat { text-align:left; background:#171717; border-radius:24px; padding:16px 20px; min-width:150px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+.pomodoro-page .stat-value { font-size:16px; line-height:20px; font-weight:600; margin-bottom:2px; }
+.pomodoro-page .stat-label { font-size:12px; line-height:16px; font-weight:500; opacity:0.5; text-transform:uppercase; letter-spacing:0.12em; }
 
-.pomodoro-page .notification { position: fixed; top:2rem; right:2rem; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:0.6rem 1rem; transform: translateX(400px); transition: transform 0.25s ease; z-index:100; }
+.pomodoro-page .notification { position: fixed; top:2rem; right:2rem; background: #222222; border:1px solid rgba(255,255,255,0.06); border-radius:999px; padding:12px 20px; font-size:14px; font-weight:600; box-shadow: 0 24px 48px -28px rgba(0,0,0,0.8); transform: translateX(400px); transition: transform 0.25s ease; z-index:100; }
 .pomodoro-page .notification.show { transform: translateX(0); }
 
 @media (max-width:768px) {
-	.pomodoro-page .progress-ring { width:220px; height:220px; }
-	.pomodoro-page .time { font-size:2rem; }
 	.pomodoro-page #pomodoro-app { padding: 1rem 0; }
 }
 

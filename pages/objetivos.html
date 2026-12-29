@@ -7,13 +7,23 @@
 </head>
 <body>
     <main>
-        <h1>Objetivos 2026</h1>
-        <div id="objetivos-app">
-            <div class="objective-create">
-                <input id="new-obj-title" type="text" placeholder="Nombre del objetivo" />
-                <button id="add-obj-btn">Crear objetivo</button>
+        <div class="page objetivos">
+            <header class="page-head">
+                <span class="page-meta">Metas del año</span>
+                <h1>Objetivos 2026</h1>
+                <p class="page-sub">Cada objetivo avanza a medida que marcás sus pasos.</p>
+            </header>
+
+            <div id="objetivos-app" class="dw-stack">
+                <div class="dw-card">
+                    <div class="dw-top"><span>Nuevo objetivo</span><span>Enter para crear</span></div>
+                    <div class="dw-panel objective-create dw-form">
+                        <input id="new-obj-title" type="text" placeholder="Nombre del objetivo" />
+                        <button id="add-obj-btn">Crear objetivo</button>
+                    </div>
+                </div>
+                <ul id="objectives-list" class="objectives-list dw-empty" data-empty="Todavía no hay objetivos."></ul>
             </div>
-            <ul id="objectives-list" class="objectives-list"></ul>
         </div>
     </main>
 </body>

@@ -9,14 +9,24 @@
 
 <body>
 <main>
-    <h1>Notas</h1>
-    <div id="notas-app">
-        <div class="note-create">
-            <input id="new-note-title" type="text" placeholder="Título" />
-            <textarea id="new-note-body" placeholder="Escribe tu nota..."></textarea>
-            <button id="add-note-btn">Guardar nota</button>
+    <div class="page notas">
+        <header class="page-head">
+            <span class="page-meta">Pensar</span>
+            <h1>Notas</h1>
+            <p class="page-sub">Ideas y apuntes rápidos, siempre a mano.</p>
+        </header>
+
+        <div id="notas-app" class="dw-stack">
+            <div class="dw-card">
+                <div class="dw-top"><span>Nueva nota</span></div>
+                <div class="dw-panel note-create">
+                    <input id="new-note-title" type="text" placeholder="Título" />
+                    <textarea id="new-note-body" placeholder="Escribe tu nota..."></textarea>
+                    <button id="add-note-btn">Guardar nota</button>
+                </div>
+            </div>
+            <ul id="notes-list" class="notes-list dw-empty" data-empty="Todavía no hay notas."></ul>
         </div>
-        <ul id="notes-list" class="notes-list"></ul>
     </div>
 </main>
 </body>

@@ -1,0 +1,27 @@
+// Piezas que se repiten en todas las secciones
+
+// tarjeta como la del reloj de arena: superficie, esquinas de 32 px, línea interior y sombra suave
+@mixin dw-card {
+    background: var(--surface);
+    border-radius: var(--r-card);
+    padding: 12px;
+    box-shadow: var(--shadow-card);
+    color: var(--text);
+}
+
+// panel interno de la tarjeta (como el panel con el % de la sesión)
+@mixin dw-panel {
+    background: var(--panel);
+    border-radius: var(--r-panel);
+    padding: 16px 18px;
+}
+
+// línea chica de arriba de cada tarjeta ("Work Session · 25 min")
+@mixin dw-meta {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
