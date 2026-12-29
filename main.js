@@ -1345,6 +1345,29 @@ function initPomodoro() {
     if (longBreakMinusBtn && longBreakValEl) longBreakMinusBtn.addEventListener('click', () => { const v = Math.max(1, (parseInt(longBreakValEl.textContent,10) || 15) - 1); longBreakValEl.textContent = String(v) })
     if (longBreakPlusBtn && longBreakValEl) longBreakPlusBtn.addEventListener('click', () => { const v = (parseInt(longBreakValEl.textContent,10) || 15) + 1; longBreakValEl.textContent = String(v) })
 
+    // --- Reloj de arena: dibuja el estado de este temporizador y girarlo arranca o pausa ---
+    const hgCanvas = app.querySelector('#pomodoro-hourglass')
+    const pageEl = document.querySelector('.pomodoro-page')
+    if (hgCanvas && pageEl && typeof createHourglass === 'function') {
+        const card = app.querySelector('#pomodoro-card')
+        createHourglass({
+            root: pageEl,
+            hg: hgCanvas,
+            dg: app.querySelector('#pomodoro-countdown'),
+            pd: app.querySelector('#pomodoro-dots'),
+            focus: pageEl.querySelector('#pomodoro-focus'),
+            card,
+            panelLayer: app.querySelector('#pomodoro-panel-layer'),
+            percent: app.querySelector('#pomodoro-percent'),
+            ends: app.querySelector('#pomodoro-ends'),
+            idleText: app.querySelector('#pomodoro-idle-text'),
+            lengthEl: app.querySelector('#pomodoro-length'),
+            rolls: [...card.querySelectorAll('[data-roll]')]
+        },
+        () => ({ remaining, initialSeconds, running, sessionMode }),
+        () => { if (running) pauseTimer(); else startTimer() })
+    }
+
 }
 
 // Estadísticas: cálculo y render
